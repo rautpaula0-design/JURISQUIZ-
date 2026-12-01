@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d35">
+<title>JURISQUIZ - Testează-ți cunoștințele juridice</title>
+<style>
+:root {
+  --navy:#101d35;
+  --blue:#1c3155;
+  --gold:#d8b45b;
+  --light:#f3f5f9;
+  --white:#ffffff;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:var(--navy);
+}
+header {
+  background:linear-gradient(135deg,#101d35,#263e65);
+  color:white;
+  text-align:center;
+  padding:35px 15px;
+  border-bottom:4px solid var(--gold);
+}
+.logo {
+  font-size:36px;
+  font-weight:900;
+  letter-spacing:4px;
+  color:var(--gold);
+}
+header p {margin:10px 0 0;color:#e3e8f1}
+main {max-width:760px;margin:25px auto;padding:0 14px}
+.card {
+  background:white;
+  padding:22px;
+  border-radius:15px;
+  margin-bottom:18px;
+  box-shadow:0 4px 16px #101d3510;
+}
+h2 {margin-top:0}
+label {
+  display:block;
+  font-weight:bold;
+  margin:15px 0 7px;
+}
+input,select {
+  width:100%;
+  padding:13px;
+  border:1px solid #ccd4e0;
+  border-radius:9px;
+  font-size:16px;
+  background:white;
+}
+button {
+  background:var(--navy);
+  color:white;
+  border:0;
+  border-radius:9px;
+  padding:13px 18px;
+  font-size:16px;
+  cursor:pointer;
+  margin-top:12px;
+}
+button:hover {background:#294875}
+button:disabled {opacity:.65;cursor:default}
+.primary {background:#b18a35;color:#101d35;font-weight:bold}
+.primary:hover {background:#d8b45b}
+.answer {
+  display:block;
+  width:100%;
+  text-align:left;
+  margin:10px 0;
+  background:#f0f3f8;
+  color:var(--navy);
+  border:1px solid #dce2ec;
+}
+.answer.correct {background:#d9f2df;border-color:#40985a}
+.answer.wrong {background:#f9dddd;border-color:#c45c5c}
+.hidden {display:none!important}
+#feedback {font-weight:bold;line-height:1.5}
+.progress {
+  height:9px;
+  background:#e7ebf1;
+  border-radius:20px;
+  overflow:hidden;
+  margin:12px 0 20px;
+}
+#progressBar {
+  height:100%;
+  background:var(--gold);
+  width:0%;
+}
+.stat {
+  color:#65738a;
+  font-size:14px;
+}
+li {padding:5px 0}
+footer {
+  text-align:center;
+  padding:25px;
+  color:#69778d;
+  font-size:13px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">JURISQUIZ</div>
+  <p>Învață dreptul. Testează-ți cunoștințele. Evoluează!</p>
+</header>
+
+<main>
+
+<section class="card" id="start">
+  <h2>⚖️ Bine ai venit!</h2>
+  <p>Alege materia și nivelul de dificultate pentru a începe testul.</p>
+
+  <label for="player">Nume sau pseudonim</label>
+  <input id="player" maxlength="25" placeholder="Exemplu: Student123">
+
+  <label for="category">Materia juridică</label>
+  <select id="category">
+    <option value="civil">Drept civil</option>
+    <option value="penal">Drept penal</option>
+    <option value="constitutional">Drept constituțional</option>
+    <option value="familie">Dreptul familiei</option>
+    <option value="muncii">Dreptul muncii</option>
+  </select>
+
+  <label for="level">Nivel de dificultate</label>
+  <select id="level">
+    <option value="incepator">Începător</option>
+    <option value="mediu">Intermediar</option>
+    <option value="avansat">Avansat</option>
+  </select>
+
+  <button class="primary" onclick="startQuiz()">Începe testul</button>
+</section>
+
+<section class="card hidden" id="quiz">
+  <div class="stat" id="progress"></div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <h2 id="question"></h2>
+  <div id="answers"></div>
+  <p id="feedback"></p>
+  <button id="next" class="primary hidden" onclick="nextQuestion()">Următoarea întrebare</button>
+</section>
+
+<section class="card hidden" id="result">
+  <h2>🏆 Rezultatul testului</h2>
+  <h3 id="score"></h3>
+  <p id="message"></p>
+  <button class="primary" onclick="restart()">Încearcă alt test</button>
+</section>
+
+<section class="card">
+  <h2>🏅 Clasament</h2>
+  <p class="stat">Cele mai bune rezultate salvate în acest browser.</p>
+  <ol id="leaderboard"><li>Nu există încă rezultate.</li></ol>
+</section>
+
+<section class="card">
+  <h2>Despre JURISQUIZ</h2>
+  <p>JURISQUIZ este o platformă educațională destinată elevilor și studenților care doresc să își testeze și să își consolideze cunoștințele juridice.</p>
+  <p class="stat">Întrebările au scop educațional și nu reprezintă consultanță juridică.</p>
+</section>
+
+</main>
+
+<footer>
+  JURISQUIZ © 2026 · Platformă educațională juridică
+</footer>
+
+<script>
+const questions = {
+civil: {
+incepator: [
+{q:"Ce este o persoană fizică în dreptul civil?",a:["Omul, ca subiect de drept","O societate comercială","O instituție publică"],c:0},
+{q:"Ce este un contract?",a:["Un acord de voință care produce efecte juridice","O simplă conversație","O sancțiune"],c:0},
+{q:"Ce reprezintă proprietatea?",a:["Un drept real asupra unui bun","O datorie fiscală","O pedeapsă"],c:0}
+],
+mediu: [
+{q:"Ce reprezintă capacitatea de exercițiu?",a:["Aptitudinea de a încheia acte juridice în nume propriu","Dreptul de a vota","Obligația de a plăti taxe"],c:0},
+{q:"Ce principiu trebuie respectat la executarea obligațiilor civile?",a:["Buna-credință","Secretul absolut","Răspunderea penală"],c:0},
+{q:"Ce este un act juridic unilateral?",a:["Actul care presupune manifestarea de voință a unei singure persoane","Un contract între două persoane","O hotărâre judecătorească"],c:0}
+],
+avansat: [
+{q:"Ce protejează, în principal, nulitatea absolută?",a:["Un interes general","Doar interesul economic al unei părți","Interesul unui martor"],c:0},
+{q:"Ce este rezoluțiunea?",a:["Desființarea unui contract sinalagmatic pentru neexecutare, în condițiile legii","Încheierea unui contract nou","Transmiterea unei moșteniri"],c:0},
+{q:"Ce reprezintă prescripția extinctivă?",a:["Stingerea dreptului material la acțiune prin neexercitarea sa în termenul legal","Dobândirea automată a proprietății","Anularea unei legi"],c:0}
+]
+},
+penal: {
+incepator: [
+{q:"Care este scopul dreptului penal?",a:["Apărarea valorilor sociale prin norme penale","Stabilirea prețurilor","Reglementarea căsătoriei"],c:0},
+{q:"Ce este o infracțiune?",a:["O faptă prevăzută de legea penală, săvârșită cu vinovăție și nejustificată","Orice greșeală","Orice datorie"],c:0},
+{q:"Ce reprezintă pedeapsa?",a:["O măsură de constrângere și un mijloc de reeducare, în condițiile legii","O recompensă","Un contract"],c:0}
+],
+mediu: [
+{q:"Ce reprezintă tentativa?",a:["Punerea în executare a intenției de a săvârși infracțiunea, fără consumarea ei","O simplă intenție neexteriorizată","O faptă civilă"],c:0},
+{q:"Ce înseamnă vinovăția?",a:["Atitudinea psihică față de faptă și urmările acesteia","Valoarea unui bun","O sancțiune civilă"],c:0},
+{q:"Care sunt formele vinovăției prevăzute de legea penală?",a:["Intenția și culpa","Doar intenția directă","Doar neglijența civilă"],c:0}
+],
+avansat: [
+{q:"Ce caracterizează intenția indirectă?",a:["Prevederea rezultatului și acceptarea posibilității producerii lui","Urmărirea obligatorie a rezultatului","Lipsa oricărei prevederi"],c:0},
+{q:"Ce reprezintă pluralitatea de infracțiuni?",a:["Săvârșirea mai multor infracțiuni de către aceeași persoană","Existența mai multor martori","Participarea mai multor avocați"],c:0},
+{q:"Ce este legitima apărare?",a:["O cauză justificativă în condițiile prevăzute de lege","O pedeapsă complementară","O formă de contract"],c:0}
+]
+},
+constitutional: {
+incepator: [
+{q:"Care este legea fundamentală a României?",a:["Constituția","Codul civil","Codul muncii"],c:0},
+{q:"Cum este definit statul român în Constituție?",a:["Stat național, suveran și independent, unitar și indivizibil","Stat federal","Monarhie absolută"],c:0},
+{q:"Cui aparține suveranitatea națională?",a:["Poporului român","Guvernului exclusiv","Instanțelor"],c:0}
+],
+mediu: [
+{q:"Care sunt cele trei puteri clasice în stat?",a:["Legislativă, executivă și judecătorească","Economică, socială și culturală","Locală, regională și europeană"],c:0},
+{q:"Ce reprezintă Parlamentul României?",a:["Organul reprezentativ suprem al poporului român și unica autoritate legiuitoare a țării","O instanță judecătorească","O instituție privată"],c:0},
+{q:"Care este rolul principal al Guvernului?",a:["Asigură realizarea politicii interne și externe și exercită conducerea generală a administrației publice","Adoptă hotărâri judecătorești","Modifică direct Constituția"],c:0}
+],
+avansat: [
+{q:"Ce rol are Curtea Constituțională?",a:["Garantul supremației Constituției","Conduce Guvernul","Adoptă bugetul"],c:0},
+{q:"Ce reprezintă controlul de constituționalitate?",a:["Verificarea conformității actelor normative cu Constituția","Verificarea contractelor comerciale exclusiv","Controlul activității economice"],c:0},
+{q:"Cum poate fi revizuită Constituția?",a:["Prin procedura specială prevăzută de Constituție","Prin ordin ministerial","Prin simplă decizie locală"],c:0}
+]
+},
+familie: {
+incepator: [
+{q:"Ce reglementează dreptul familiei?",a:["Relațiile juridice de familie","Contractele comerciale exclusiv","Infracțiunile"],c:0},
+{q:"Care este o condiție de fond a căsătoriei?",a:["Consimțământul viitorilor soți","Aprobarea vecinilor","Existența unui contract de muncă"],c:0},
+{q:"Ce reprezintă filiația?",a:["Legătura juridică dintre copil și părinții săi","Un contract comercial","O sancțiune"],c:0}
+],
+mediu: [
+{q:"Ce interes trebuie să primeze în măsurile privind copilul?",a:["Interesul superior al copilului","Interesul vecinilor","Interesul angajatorului"],c:0},
+{q:"Ce reprezintă autoritatea părintească?",a:["Ansamblul drepturilor și îndatoririlor privind persoana și bunurile copilului","Un drept exclusiv al bunicilor","O sancțiune"],c:0},
+{q:"Ce este adopția?",a:["Operațiunea juridică prin care se creează o legătură de filiație, potrivit legii","Un contract de muncă","O sancțiune penală"],c:0}
+],
+avansat: [
+{q:"Ce reprezintă regimul comunității legale?",a:["Regimul matrimonial aplicabil în lipsa alegerii altui regim, în condițiile legii","Un regim fiscal","O formă de adopție"],c:0},
+{q:"Ce presupune obligația legală de întreținere?",a:["Sprijin material în cazurile și condițiile prevăzute de lege","O donație către stat","O pedeapsă"],c:0},
+{q:"Care este regula generală privind exercitarea autorității părintești după divorț?",a:["Exercitarea în comun de către ambii părinți, dacă instanța nu dispune altfel","Exercitarea automată de către bunici","Încetarea automată a autorității"],c:0}
+]
+},
+muncii: {
+incepator: [
+{q:"Ce document stabilește raportul individual de muncă?",a:["Contractul individual de muncă","Contractul de vânzare","Actul de căsătorie"],c:0},
+{q:"Cine este salariatul?",a:["Persoana fizică ce prestează muncă în baza unui contract individual de muncă","Orice client","Orice acționar"],c:0},
+{q:"Ce este angajatorul?",a:["Persoana fizică sau juridică ce poate angaja forță de muncă","Orice consumator","Orice martor"],c:0}
+],
+mediu: [
+{q:"Care este durata normală a timpului de muncă pentru norma întreagă?",a:["8 ore pe zi și 40 de ore pe săptămână","10 ore pe zi și 60 pe săptămână","4 ore pe săptămână"],c:0},
+{q:"Ce reprezintă concediul de odihnă?",a:["Un drept anual plătit al salariatului","O sancțiune disciplinară","O perioadă fără drepturi"],c:0},
+{q:"Ce este perioada de probă?",a:["Perioada stabilită la încheierea contractului pentru verificarea aptitudinilor salariatului","O pedeapsă","Un concediu neplătit obligatoriu"],c:0}
+],
+avansat: [
+{q:"Care este regula privind interpretarea clauzelor contractului individual de muncă?",a:["În caz de îndoială, se interpretează în favoarea salariatului, potrivit legii","Întotdeauna în favoarea angajatorului","Nu se interpretează niciodată"],c:0},
+{q:"Ce este concedierea?",a:["Încetarea contractului individual de muncă din inițiativa angajatorului, în condițiile legii","O suspendare automată","O promovare"],c:0},
+{q:"Care este termenul general de preaviz minim la concediere pentru motive care nu țin de persoana salariatului?",a:["20 de zile lucrătoare","5 zile calendaristice","60 de zile calendaristice"],c:0}
+]
+}
+};
+
+let selected = [];
+let current = 0;
+let points = 0;
+let player = "Anonim";
+let answered = false;
+
+function startQuiz() {
+  player = document.getElementById("player").value.trim() || "Anonim";
+  const category = document.getElementById("category").value;
+  const level = document.getElementById("level").value;
+  selected = questions[category][level];
+  current = 0;
+  points = 0;
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const item = selected[current];
+  document.getElementById("progress").textContent =
+    "Întrebarea " + (current+1) + " din " + selected.length;
+  document.getElementById("progressBar").style.width =
+    (current / selected.length * 100) + "%";
+  document.getElementById("question").textContent = item.q;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("next").classList.add("hidden");
+
+  const area = document.getElementById("answers");
+  area.innerHTML = "";
+  item.a.forEach((answer,index) => {
+    const button = document.createElement("button");
+    button.className = "answer";
+    button.textContent = answer;
+    button.onclick = () => chooseAnswer(index);
+    area.appendChild(button);
+  });
+}
+
+function chooseAnswer(index) {
+  if(answered) return;
+  answered = true;
+  const correct = selected[current].c;
+  const buttons = document.querySelectorAll(".answer");
+  buttons.forEach((button,i) => {
+    button.disabled = true;
+    if(i === correct) button.classList.add("correct");
+    else if(i === index) button.classList.add("wrong");
+  });
+
+  if(index === correct) {
+    points++;
+    document.getElementById("feedback").textContent = "Corect! Felicitări!";
+  } else {
+    document.getElementById("feedback").textContent =
+      "Răspuns incorect. Varianta corectă este: " +
+      selected[current].a[correct];
+  }
+  document.getElementById("next").classList.remove("hidden");
+}
+
+function nextQuestion() {
+  current++;
+  if(current < selected.length) showQuestion();
+  else finishQuiz();
+}
+
+function finishQuiz() {
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("progressBar").style.width = "100%";
+  document.getElementById("score").textContent =
+    player + ": " + points + " din " + selected.length + " puncte";
+  const percentage = Math.round(points / selected.length * 100);
+  document.getElementById("message").textContent =
+    "Ai obținut " + percentage + "%. Continuă să înveți și să exersezi!";
+  saveScore();
+}
+
+function saveScore() {
+  try {
+    let scores = JSON.parse(localStorage.getItem("jurisquizScores") || "[]");
+    scores.push({
+      name:player,
+      score:points,
+      total:selected.length,
+      date:new Date().toLocaleDateString("ro-RO")
+    });
+    scores.sort((a,b) => (b.score/b.total) - (a.score/a.total));
+    scores = scores.slice(0,10);
+    localStorage.setItem("jurisquizScores",JSON.stringify(scores));
+    showLeaderboard();
+  } catch(e) {
+    document.getElementById("message").textContent +=
+      " Rezultatul nu a putut fi salvat în browser.";
+  }
+}
+
+function showLeaderboard() {
+  const list = document.getElementById("leaderboard");
+  list.innerHTML = "";
+  let scores = [];
+  try {
+    scores = JSON.parse(localStorage.getItem("jurisquizScores") || "[]");
+  } catch(e) {}
+  if(!scores.length) {
+    list.innerHTML = "<li>Nu există încă rezultate.</li>";
+    return;
+  }
+  scores.forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item.name + " — " + item.score + "/" +
+      item.total + " (" + item.date + ")";
+    list.appendChild(li);
+  });
+}
+
+function restart() {
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("start").classList.remove("hidden");
+}
+
+showLeaderboard();
+</script>
+</body>
+</html>
